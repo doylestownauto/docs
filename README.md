@@ -1,55 +1,54 @@
-# Mintlify Starter Kit
+# Doylestown Auto Content Engine
 
-Use the starter kit to get your docs deployed and ready to customize.
+One Next.js screen. Type a repair topic, generate a Dan Kennedy-style blog post for Audi and Porsche owners in Doylestown, and save it to WordPress as a draft.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+This repository used to be a Mintlify docs starter. That site is gone. The app lives in `app/`.
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
-
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
-
-## AI-assisted writing
-
-Set up your AI coding tool to work with Mintlify:
+## Run locally
 
 ```bash
-npx skills add https://mintlify.com/docs
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
+Open http://localhost:3000. `npm run build` then `npm start` runs the production server.
 
-See the [AI tools guides](/ai-tools) for tool-specific setup.
+## Environment
 
-## Development
+Copy `.env.example`. It lists names only. Never commit `.env.local` or any real key, token, or password.
 
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | Yes | OpenAI API key used to draft the post |
+| `OPENAI_MODEL` | No | Model id. Defaults to `gpt-6.2-sol`. The old `gpt-4-turbo-preview` id is shut down |
+| `WORDPRESS_URL` | Yes, to save | Site origin. The public shop site `https://doylestownautoshop.com` exposes `POST /wp-json/wp/v2/posts` |
+| `WORDPRESS_USERNAME` | Yes, to save | WordPress user login that owns the application password |
+| `WORDPRESS_APP_PASSWORD` | Yes, to save | WordPress Application Password (Users → Profile). Not the account password |
+| `SHOP_LABOR_RATE` | No | Shop hourly rate text. Used only when `DEALER_LABOR_RATE` is set too |
+| `DEALER_LABOR_RATE` | No | Dealer comparison rate text |
+| `SHOP_PHONE` | No | Call-to-action phone. Defaults to the number published on the shop site |
 
+Posts are created with `status: "draft"`.
+
+## Labor rates
+
+An older handler told the model the shop rate was $204/hr and the dealer rate was $300/hr. Those figures are not on the current shop homepage, and other pages on the site disagree with each other. The generator does not state a dollar labor rate unless both `SHOP_LABOR_RATE` and `DEALER_LABOR_RATE` are set. Put the current figures in `.env.local` when you have them. Do not put them in git.
+
+The call-to-action phone and the Harvey Avenue address are the ones published on the shop site.
+
+## API
+
+`POST /api/generate` with JSON `{ "topic": "Audi Q5 Timing Chain" }`.
+
+Success (`200`) is only when OpenAI returned a draft **and** WordPress accepted it as a draft:
+
+```json
+{ "ok": true, "message": "...", "draft": { "title": "...", "content": "..." }, "wordpress": { "id": 1, "status": "draft", "link": "..." } }
 ```
-npm i -g mint
-```
 
-Run the following command at the root of your documentation, where your `docs.json` is located:
+Any other outcome is `ok: false` with an `error` string. If OpenAI succeeded and WordPress did not, the body still includes `draft`. The screen treats a response as success only when the HTTP status is OK and `ok` is `true`. A JSON `message` by itself is not success.
 
-```
-mint dev
-```
+## Build policy
 
-View your local preview at `http://localhost:3000`.
-
-## Publishing changes
-
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
-
-## Need help?
-
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+`next.config.js` still ignores TypeScript and ESLint errors during `next build`. `tsconfig.json` still has `"strict": false`. Those settings were left as they were.
