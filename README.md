@@ -52,3 +52,5 @@ Any other outcome is `ok: false` with an `error` string. If OpenAI succeeded and
 ## Build policy
 
 `next.config.js` still ignores TypeScript and ESLint errors during `next build`. `tsconfig.json` still has `"strict": false`. Those settings were left as they were.
+
+Next.js is pinned to 14.2.35, the patched 14.x release for the December 2025 App Router advisories. `vercel.json` sets the framework to Next.js. This project was created as a Mintlify site, and every Git deployment has failed since the first `package.json`.
